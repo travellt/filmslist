@@ -97,11 +97,6 @@
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--green); color: var(--green); font-size: 0.82rem; padding: 10px 20px; border-radius: 4px; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
   .toast.show { opacity: 1; }
   .storage-note { font-size: 0.72rem; color: var(--muted); padding: 10px 32px; background: var(--surface); border-bottom: 1px solid var(--border); }
-  .idea-add-form { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .idea-input { flex: 1; min-width: 160px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
-  .idea-input:focus { border-color: var(--gold); }
-  .idea-input::placeholder { color: var(--muted); }
-  .idea-note-text { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
   .star-rating { display: flex; gap: 4px; margin-bottom: 10px; }
   .star-btn { background: none; border: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 0; color: var(--border); transition: color 0.15s; }
   .star-btn.filled { color: var(--gold); }
@@ -136,7 +131,6 @@
 <div class="tabs">
   <button class="tab active" id="tab-towatch" onclick="switchTab('towatch')">To Watch</button>
   <button class="tab" id="tab-watched" onclick="switchTab('watched')">Watched</button>
-  <button class="tab" id="tab-ideas" onclick="switchTab('ideas')">Ideas</button>
   <button class="tab" id="tab-history" onclick="switchTab('history')">History</button>
 </div>
 <div class="main" id="app-content"></div>
@@ -381,20 +375,6 @@ function saveFilms() {
   } catch (e) {}
 }
 
-function submitIdea() {
-  const titleInput = document.getElementById('idea-title-input');
-  const noteInput = document.getElementById('idea-note-input');
-  const title = titleInput.value.trim();
-  if (!title) return;
-  const note = noteInput.value.trim();
-  const issueTitle = 'Film idea: ' + title;
-  const issueBody = note || '_No additional notes._';
-  const url = `${REPO_URL}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
-  window.open(url, '_blank');
-  titleInput.value = '';
-  noteInput.value = '';
-}
-
 function getExportData() {
   return JSON.stringify({
     exportedAt: new Date().toISOString(),
@@ -601,14 +581,6 @@ function render() {
       html += `<div class="history-row"><div class="history-date">${dateStr}</div><div class="history-picker">${picker}</div><div class="history-title">${title}</div></div>`;
     });
     el.innerHTML = html;
-  } else {
-    const addForm = `<div class="idea-add-form">
-      <input type="text" id="idea-title-input" class="idea-input" placeholder="Film title...">
-      <input type="text" id="idea-note-input" class="idea-input" placeholder="Optional note (who suggested it, why, etc.)">
-      <button class="btn-watched" onclick="submitIdea()">+ Submit idea</button>
-    </div>`;
-    const note = `<div class="idea-note-text">This opens a new GitHub tab with the idea pre-filled as an issue — just hit "Submit new issue" there. Claude can then pull it into the main list with full details next time you ask. The same goes for "Share with family" on a watched film's review — that submits your rating and review the same way, ready to be added as the family verdict.</div>`;
-    el.innerHTML = `<div class="section-label">Suggest a film</div>` + addForm + note;
   }
 }
 
