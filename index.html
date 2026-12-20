@@ -44,7 +44,6 @@
   .main { padding: 28px 32px; max-width: 900px; }
   .film-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 20px; transition: border-color 0.2s; }
   .film-card:hover { border-color: #3d342c; }
-  .film-card.watched-card { opacity: 0.85; }
   .film-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .film-title { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--cream); line-height: 1.2; }
   .film-year { font-size: 0.8rem; color: var(--muted); margin-top: 2px; font-weight: 300; }
@@ -68,11 +67,6 @@
   .btn-watched:hover { background: var(--gold-light); }
   .btn-review { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; padding: 8px 14px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; transition: all 0.15s; }
   .btn-review:hover { border-color: var(--muted); color: var(--text); }
-  .btn-unwatch { font-family: 'DM Sans', sans-serif; font-size: 0.75rem; padding: 6px 12px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; transition: all 0.15s; }
-  .btn-unwatch:hover { border-color: var(--red); color: var(--red); }
-  .watched-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--green); background: #0e1c12; border: 1px solid #1a3020; padding: 4px 10px; border-radius: 3px; }
-  .review-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .review-label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
   .review-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; padding: 10px 12px; resize: vertical; min-height: 60px; line-height: 1.5; outline: none; transition: border-color 0.15s; }
   .review-input:focus { border-color: var(--gold); }
   .review-input::placeholder { color: var(--muted); }
@@ -101,17 +95,23 @@
   .star-btn { background: none; border: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 0; color: var(--border); transition: color 0.15s; }
   .star-btn.filled { color: var(--gold); }
   .star-btn:hover { color: var(--gold-light); }
-  .stars-display { color: var(--gold); font-size: 1rem; letter-spacing: 2px; margin-bottom: 6px; }
-  .btn-share { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; padding: 6px 14px; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; cursor: pointer; transition: all 0.15s; }
-  .btn-share:hover { border-color: var(--gold); color: var(--gold); }
-  .family-review { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-  .history-row { display: flex; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .stars-display { color: var(--gold); font-size: 1rem; letter-spacing: 2px; }
+  .history-row { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .history-row-main { display: flex; gap: 16px; align-items: baseline; font-size: 0.85rem; }
   .history-date { color: var(--muted); font-size: 0.75rem; min-width: 100px; flex-shrink: 0; }
   .history-picker { color: var(--gold-light); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; min-width: 70px; flex-shrink: 0; }
-  .history-title { color: var(--text); }
+  .history-title { color: var(--text); flex: 1; }
+  .history-review-toggle { font-family: 'DM Sans', sans-serif; font-size: 0.72rem; padding: 3px 10px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; transition: all 0.15s; margin-left: auto; flex-shrink: 0; }
+  .history-review-toggle:hover { border-color: var(--gold); color: var(--gold); }
+  .history-review-toggle.has-review { color: var(--gold); border-color: #4a3d1e; }
+  .history-review-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .history-stars-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .history-stars-display { color: var(--gold); font-size: 0.95rem; letter-spacing: 2px; }
+  .review-label { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   @media (max-width: 600px) {
     .header, .tabs, .main { padding-left: 16px; padding-right: 16px; }
     .film-top { flex-direction: column; }
+    .history-row-main { flex-wrap: wrap; gap: 6px; }
   }
 </style>
 </head>
@@ -130,7 +130,6 @@
 <div class="storage-note">💾 Your data is saved locally in this browser — use Export backup to keep a copy safe.</div>
 <div class="tabs">
   <button class="tab active" id="tab-towatch" onclick="switchTab('towatch')">To Watch</button>
-  <button class="tab" id="tab-watched" onclick="switchTab('watched')">Watched</button>
   <button class="tab" id="tab-history" onclick="switchTab('history')">History</button>
 </div>
 <div class="main" id="app-content"></div>
@@ -139,6 +138,7 @@
 
 <script>
 const STORAGE_KEY = 'family-watchlist-v1';
+const HISTORY_REVIEWS_KEY = 'family-history-reviews-v1';
 
 const DEFAULT_FILMS = [
   {
@@ -146,63 +146,63 @@ const DEFAULT_FILMS = [
     synopsis: 'Two brothers in suburban Widnes find a bag stuffed with stolen cash flung from a passing train. Nine-year-old Damian wants to give it all to the poor; older brother Anthony wants to buy property. Then the robber comes looking for it.',
     whyGood: "Danny Boyle's only family film — and a hidden gem. Lego-bright colours, real warmth, and a boy's-eye view of faith and greed that sneaks up on you. The closest thing to CODA in spirit: funny, sad, and quietly brilliant.",
     rtTomatometer: 87, rtPopcornmeter: null, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'sing-street', title: 'Sing Street', year: 2016, cert: '12', csmAge: '13+',
     synopsis: '1985 Dublin. Teenager Conor, transferred to a tough inner-city school and trying to impress a beautiful older girl, forms a band and starts writing original songs in the style of Duran Duran, The Cure and Hall & Oates.',
     whyGood: "95% on Rotten Tomatoes and every bit of it earned. Original songs so good you'll be humming them for days. The same joyful music-as-escape DNA as CODA, with an 80s soundtrack that parents will adore. CSM is cautious — 12-year-olds are absolutely fine.",
     rtTomatometer: 95, rtPopcornmeter: 92, whereToWatch: ['Rent/Buy', 'Check streamers'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'princess-bride', title: 'The Princess Bride', year: 1987, cert: 'PG', csmAge: '10+',
     synopsis: "Westley, a farm boy, must rescue his true love Buttercup from a scheming prince. Along the way: a giant, a master swordsman, a Sicilian criminal genius, and the immortal line 'As you wish.' Framed as a grandfather reading a storybook.",
     whyGood: "One of the most beloved family films ever made — 94% audience score from 250,000+ ratings. Swashbuckling, romantic, hilarious, and endlessly quotable.",
     rtTomatometer: 93, rtPopcornmeter: 94, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'free-guy', title: 'Free Guy', year: 2021, cert: '12', csmAge: '12+',
     synopsis: 'Guy is a cheerful bank teller living in Free City — a chaotic open-world video game. When he realises he is actually a background NPC, he decides to become the hero of his own story.',
     whyGood: "Ryan Reynolds in a genuinely clever concept. The game-world visuals keep younger viewers hooked. 94% Popcornmeter from 5,000+ verified ratings.",
     rtTomatometer: 80, rtPopcornmeter: 94, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'cool-runnings', title: 'Cool Runnings', year: 1993, cert: 'PG', csmAge: '8+',
     synopsis: "When Jamaican sprinter Derice Bannock misses the Olympics, he talks a disgraced former bobsled champion (John Candy) into coaching Jamaica's first-ever bobsled team — four men who've never seen snow.",
     whyGood: "A timeless underdog comedy that still holds up. John Candy is wonderful. Pure feel-good family viewing with genuine laughs and a surprisingly moving finale.",
     rtTomatometer: 75, rtPopcornmeter: 81, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'adam-project', title: 'The Adam Project', year: 2022, cert: '12', csmAge: '10+',
     synopsis: 'Time-travelling pilot Adam Reed crash-lands in his childhood garden and teams up with his nerdy 12-year-old self. Together they must find their late father — and stop a threat to the future.',
     whyGood: "Fast, fun, and surprisingly tender about grief and father-son relationships. Ryan Reynolds and the kid actor have brilliant chemistry. On Netflix right now.",
     rtTomatometer: 68, rtPopcornmeter: 73, whereToWatch: ['Netflix'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'hoppers', title: 'Hoppers', year: 2026, cert: 'U', csmAge: '8+',
     synopsis: "College student Mabel discovers a way to transfer her consciousness into a lifelike robotic beaver, letting her communicate directly with animals. Using it to investigate threats to a forest glade, she uncovers mysteries in the animal world far bigger than she expected.",
     whyGood: "Pixar's best-reviewed film in years (94% Tomatometer) — fresh, funny and full of heart, with a strong animal-activism streak. Worth noting: this is fully animated, which is usually a lower priority for this list, but the reviews and 'classic Pixar' warmth make it a strong pick — added per your suggestion.",
     rtTomatometer: 94, rtPopcornmeter: 93, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'toy-story-5', title: 'Toy Story 5', year: 2026, cert: 'U', csmAge: '4+',
     synopsis: "The fifth instalment in Pixar's beloved Toy Story franchise, reuniting Woody, Buzz, and the gang for a brand new adventure.",
     whyGood: "Pixar returning to their most beloved world — 2026's most anticipated animated film.",
     rtTomatometer: null, rtPopcornmeter: null, whereToWatch: ['Cinema', 'Check streamers'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   },
   {
     id: 'tinkerbell', title: 'Tinker Bell', year: 2008, cert: 'U', csmAge: '5+',
     synopsis: "Tinker Bell arrives in Pixie Hollow and discovers her talent as a tinker — a fairy who fixes and builds things. But she wants to be like the nature fairies who bring the seasons to the mainland.",
     whyGood: "Disney's charming origin story for one of their most iconic characters. Sweet, gentle, and great for younger kids.",
     rtTomatometer: 79, rtPopcornmeter: null, whereToWatch: ['Disney+'],
-    watched: false, watchedDate: null, userReview: null, reviewEditing: false, rating: null
+    watched: false, watchedDate: null
   }
 ];
 
@@ -341,7 +341,13 @@ const FAMILY_HISTORY = [
 ];
 
 let films = [];
+let historyReviews = {}; // keyed by "date||title"
+let expandedHistoryKeys = new Set();
 let currentTab = 'towatch';
+
+function historyKey(date, title) {
+  return date + '||' + title;
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -350,14 +356,29 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-function loadFilms() {
+function loadData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       films = DEFAULT_FILMS.map(def => {
         const s = parsed.find(f => f.id === def.id);
-        return s ? { ...def, watched: s.watched, watchedDate: s.watchedDate, userReview: s.userReview, reviewEditing: false, rating: s.rating != null ? s.rating : null } : { ...def };
+        return s ? { ...def, watched: s.watched, watchedDate: s.watchedDate } : { ...def };
+      });
+      // Migrate old per-film reviews into historyReviews
+      parsed.forEach(s => {
+        if (!s.watched) return;
+        if (!s.userReview && !s.rating) return;
+        const def = DEFAULT_FILMS.find(d => d.id === s.id);
+        if (!def) return;
+        // Find matching history entry by title
+        const match = FAMILY_HISTORY.find(([, , t]) => t.toLowerCase() === def.title.toLowerCase());
+        if (match) {
+          const key = historyKey(match[0], match[2]);
+          if (!historyReviews[key]) {
+            historyReviews[key] = { rating: s.rating || null, review: s.userReview || null };
+          }
+        }
       });
     } else {
       films = DEFAULT_FILMS.map(f => ({ ...f }));
@@ -365,21 +386,40 @@ function loadFilms() {
   } catch (e) {
     films = DEFAULT_FILMS.map(f => ({ ...f }));
   }
+  try {
+    const saved = localStorage.getItem(HISTORY_REVIEWS_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Merge migrated reviews (don't overwrite existing history reviews)
+      Object.entries(historyReviews).forEach(([k, v]) => {
+        if (!parsed[k]) parsed[k] = v;
+      });
+      historyReviews = parsed;
+    }
+    saveHistoryReviews();
+  } catch (e) {}
   render();
 }
 
 function saveFilms() {
   try {
-    const toSave = films.map(f => ({ id: f.id, watched: f.watched, watchedDate: f.watchedDate, userReview: f.userReview, rating: f.rating }));
+    const toSave = films.map(f => ({ id: f.id, watched: f.watched, watchedDate: f.watchedDate }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch (e) {}
+}
+
+function saveHistoryReviews() {
+  try {
+    localStorage.setItem(HISTORY_REVIEWS_KEY, JSON.stringify(historyReviews));
   } catch (e) {}
 }
 
 function getExportData() {
   return JSON.stringify({
     exportedAt: new Date().toISOString(),
-    version: 1,
-    films: films.map(f => ({ id: f.id, watched: f.watched, watchedDate: f.watchedDate, userReview: f.userReview, rating: f.rating }))
+    version: 2,
+    films: films.map(f => ({ id: f.id, watched: f.watched, watchedDate: f.watchedDate })),
+    historyReviews
   }, null, 2);
 }
 
@@ -447,9 +487,11 @@ function doImport() {
     if (!data.films || !Array.isArray(data.films)) throw new Error();
     films = DEFAULT_FILMS.map(def => {
       const s = data.films.find(f => f.id === def.id);
-      return s ? { ...def, watched: s.watched, watchedDate: s.watchedDate, userReview: s.userReview, reviewEditing: false } : { ...def };
+      return s ? { ...def, watched: s.watched, watchedDate: s.watchedDate } : { ...def };
     });
+    if (data.historyReviews) historyReviews = data.historyReviews;
     saveFilms();
+    saveHistoryReviews();
     closeModal();
     render();
     showToast('✓ Backup restored successfully');
@@ -469,54 +511,41 @@ function markWatched(id) {
   if (f) {
     f.watched = true;
     f.watchedDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    f.reviewEditing = true;
     saveFilms();
     render();
   }
 }
 
-function markUnwatched(id) {
-  const f = films.find(f => f.id === id);
-  if (f) { f.watched = false; f.watchedDate = null; f.reviewEditing = false; saveFilms(); render(); }
-}
-
-function toggleReviewEdit(id) {
-  const f = films.find(f => f.id === id);
-  if (f) { f.reviewEditing = !f.reviewEditing; render(); }
-}
-
-function saveReview(id) {
-  const f = films.find(f => f.id === id);
-  const ta = document.getElementById('review-' + id);
-  if (f && ta) {
-    f.userReview = ta.value.trim() || null;
-    f.reviewEditing = false;
-    saveFilms();
-    render();
-    showToast('✓ Review saved');
+function toggleHistoryReview(key) {
+  if (expandedHistoryKeys.has(key)) {
+    expandedHistoryKeys.delete(key);
+  } else {
+    expandedHistoryKeys.add(key);
   }
+  render();
 }
 
-function setRating(id, stars) {
-  const f = films.find(f => f.id === id);
-  if (!f) return;
-  f.rating = (f.rating === stars) ? null : stars;
-  const container = document.getElementById('stars-' + id);
+function setHistoryRating(key, stars) {
+  if (!historyReviews[key]) historyReviews[key] = { rating: null, review: null };
+  historyReviews[key].rating = (historyReviews[key].rating === stars) ? null : stars;
+  const container = document.getElementById('hstars-' + CSS.escape(key));
   if (container) {
+    const r = historyReviews[key].rating;
     container.querySelectorAll('.star-btn').forEach((btn, idx) => {
-      btn.classList.toggle('filled', f.rating !== null && idx < f.rating);
+      btn.classList.toggle('filled', r !== null && idx < r);
     });
   }
 }
 
-function submitReview(id) {
-  const f = films.find(f => f.id === id);
-  if (!f) return;
-  const stars = f.rating ? '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating) + ` (${f.rating}/5)` : 'Not rated';
-  const issueTitle = 'Review: ' + f.title;
-  const issueBody = `**Rating:** ${stars}\n\n**Review:**\n${(f.userReview || '').trim() || '_No written review._'}`;
-  const url = `${REPO_URL}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
-  window.open(url, '_blank');
+function saveHistoryReview(key) {
+  const ta = document.getElementById('hreview-' + CSS.escape(key));
+  if (!ta) return;
+  if (!historyReviews[key]) historyReviews[key] = { rating: null, review: null };
+  historyReviews[key].review = ta.value.trim() || null;
+  saveHistoryReviews();
+  expandedHistoryKeys.delete(key);
+  render();
+  showToast('✓ Review saved');
 }
 
 function switchTab(tab) {
@@ -526,65 +555,80 @@ function switchTab(tab) {
   render();
 }
 
-function renderFilmCard(f, inWatched) {
+function renderFilmCard(f) {
   const rtTomato = f.rtTomatometer ? `<div class="meta-item"><div class="meta-label">Tomatometer</div><div class="meta-value rt-score"><span class="rt-dot${f.rtTomatometer < 70 ? ' low' : ''}"></span>${f.rtTomatometer}%</div></div>` : '';
   const rtPop = f.rtPopcornmeter ? `<div class="meta-item"><div class="meta-label">Popcornmeter</div><div class="meta-value rt-score"><span class="rt-dot${f.rtPopcornmeter < 70 ? ' low' : ''}"></span>${f.rtPopcornmeter}%</div></div>` : '';
   const wherePills = f.whereToWatch.map(w => `<span class="where-pill">${w}</span>`).join('');
-
-  let reviewHtml = '';
-  if (inWatched) {
-    const starPicker = `<div class="review-label">Your rating</div><div class="star-rating" id="stars-${f.id}">${[1,2,3,4,5].map(n => `<button class="star-btn${f.rating && n <= f.rating ? ' filled' : ''}" onclick="setRating('${f.id}', ${n})">★</button>`).join('')}</div>`;
-    const starsDisplay = f.rating ? `<div class="stars-display">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</div>` : '';
-    if (f.reviewEditing) {
-      const existing = f.userReview || '';
-      reviewHtml = `<div class="review-section">${starPicker}<div class="review-label">Your review</div><textarea class="review-input" id="review-${f.id}" placeholder="What did you think? Did the kids enjoy it?">${existing}</textarea><div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;"><button class="btn-save" onclick="saveReview('${f.id}')">Save review</button><button class="btn-share" onclick="submitReview('${f.id}')">Share with family</button>${existing ? `<button class="btn-review" onclick="toggleReviewEdit('${f.id}')">Cancel</button>` : ''}</div></div>`;
-    } else if (f.userReview || f.rating) {
-      reviewHtml = `<div class="review-section">${starsDisplay}${f.userReview ? `<div class="review-label">Your review</div><div class="review-text">${f.userReview}</div>` : ''}<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;"><button class="btn-review" onclick="toggleReviewEdit('${f.id}')" style="font-size:0.75rem">Edit review</button><button class="btn-share" onclick="submitReview('${f.id}')">Share with family</button></div></div>`;
-    } else {
-      reviewHtml = `<div class="review-section"><button class="btn-review" onclick="toggleReviewEdit('${f.id}')">+ Add your review</button></div>`;
-    }
-  }
-
-  const familyHtml = (f.familyRating || f.familyReview)
-    ? `<div class="family-review"><div class="review-label">Family verdict</div>${f.familyRating ? `<div class="stars-display">${'★'.repeat(f.familyRating)}${'☆'.repeat(5 - f.familyRating)}</div>` : ''}${f.familyReview ? `<div class="review-text">${f.familyReview}</div>` : ''}</div>`
-    : '';
-
-  const actions = inWatched
-    ? `<div class="film-actions"><span class="watched-badge">✓ Watched${f.watchedDate ? ' · ' + f.watchedDate : ''}</span><button class="btn-unwatch" onclick="markUnwatched('${f.id}')">Move back to list</button></div>`
-    : `<div class="film-actions"><button class="btn-watched" onclick="markWatched('${f.id}')">✓ Mark as Watched</button></div>`;
-
-  return `<div class="film-card${inWatched ? ' watched-card' : ''}">
+  return `<div class="film-card">
     <div class="film-top"><div><div class="film-title">${f.title}</div><div class="film-year">${f.year}</div></div><div class="film-badges"><span class="badge badge-cert">${f.cert}</span><span class="badge badge-csm">CSM ${f.csmAge}</span></div></div>
     <div class="film-synopsis">${f.synopsis}</div>
     <div class="film-why">${f.whyGood}</div>
     <div class="film-meta">${rtTomato}${rtPop}<div class="meta-item"><div class="meta-label">Where to watch</div><div class="where-pills">${wherePills}</div></div></div>
-    ${actions}${reviewHtml}${familyHtml}
+    <div class="film-actions"><button class="btn-watched" onclick="markWatched('${f.id}')">✓ Mark as Watched</button></div>
+  </div>`;
+}
+
+function renderHistoryRow(date, picker, title) {
+  const key = historyKey(date, title);
+  const rev = historyReviews[key];
+  const hasReview = rev && (rev.rating || rev.review);
+  const expanded = expandedHistoryKeys.has(key);
+  const dateStr = new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const escapedKey = key.replace(/'/g, "\\'");
+
+  const toggleLabel = hasReview ? (expanded ? 'Hide' : '★ Review') : (expanded ? 'Cancel' : '+ Review');
+
+  let reviewSection = '';
+  if (expanded) {
+    const r = rev ? rev.rating : null;
+    const stars = [1,2,3,4,5].map(n => `<button class="star-btn${r && n <= r ? ' filled' : ''}" onclick="setHistoryRating('${escapedKey}', ${n})">★</button>`).join('');
+    const existing = (rev && rev.review) || '';
+    reviewSection = `<div class="history-review-section">
+      <div class="review-label">Rating</div>
+      <div class="star-rating" id="hstars-${key}">${stars}</div>
+      <div class="review-label">Review</div>
+      <textarea class="review-input" id="hreview-${key}" placeholder="What did you think?">${existing}</textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn-save" onclick="saveHistoryReview('${escapedKey}')">Save</button>
+        <button class="btn-review" onclick="toggleHistoryReview('${escapedKey}')">Cancel</button>
+      </div>
+    </div>`;
+  } else if (hasReview) {
+    const starsDisplay = rev.rating ? `<span class="history-stars-display">${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}</span>` : '';
+    reviewSection = `<div class="history-review-section" style="padding-top:8px;border-top:none;">
+      ${starsDisplay}
+      ${rev.review ? `<div class="review-text" style="margin-top:${rev.rating ? '6px' : '0'}">${rev.review}</div>` : ''}
+    </div>`;
+  }
+
+  return `<div class="history-row">
+    <div class="history-row-main">
+      <div class="history-date">${dateStr}</div>
+      <div class="history-picker">${picker}</div>
+      <div class="history-title">${title}</div>
+      <button class="history-review-toggle${hasReview ? ' has-review' : ''}" onclick="toggleHistoryReview('${escapedKey}')">${toggleLabel}</button>
+    </div>
+    ${reviewSection}
   </div>`;
 }
 
 function render() {
   const toWatch = films.filter(f => !f.watched);
-  const watched = films.filter(f => f.watched);
   const el = document.getElementById('app-content');
   if (currentTab === 'towatch') {
     el.innerHTML = toWatch.length === 0
       ? `<div class="empty-state">🎉 You've watched everything! Time to add more.</div>`
-      : `<div class="section-label">${toWatch.length} film${toWatch.length !== 1 ? 's' : ''} to watch</div>` + toWatch.map(f => renderFilmCard(f, false)).join('');
-  } else if (currentTab === 'watched') {
-    el.innerHTML = watched.length === 0
-      ? `<div class="empty-state">Nothing watched yet — mark a film as seen to move it here.</div>`
-      : `<div class="section-label">${watched.length} film${watched.length !== 1 ? 's' : ''} watched</div>` + watched.map(f => renderFilmCard(f, true)).join('');
-  } else if (currentTab === 'history') {
+      : `<div class="section-label">${toWatch.length} film${toWatch.length !== 1 ? 's' : ''} to watch</div>` + toWatch.map(f => renderFilmCard(f)).join('');
+  } else {
     let html = `<div class="section-label">${FAMILY_HISTORY.length} family film nights logged</div>`;
     [...FAMILY_HISTORY].sort((a, b) => b[0].localeCompare(a[0])).forEach(([date, picker, title]) => {
-      const dateStr = new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      html += `<div class="history-row"><div class="history-date">${dateStr}</div><div class="history-picker">${picker}</div><div class="history-title">${title}</div></div>`;
+      html += renderHistoryRow(date, picker, title);
     });
     el.innerHTML = html;
   }
 }
 
-loadFilms();
+loadData();
 </script>
 </body>
 </html>
